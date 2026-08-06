@@ -4,6 +4,6 @@ build/
 .env
 .env.*
 !.env.example
-docs/
 .supabase/
+# supabase/
 *.tsbuildinfo
