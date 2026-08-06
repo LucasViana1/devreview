@@ -1,0 +1,28 @@
+{
+  "_comentario": [
+    "Exemplo de registro dos dois servidores MCP num cliente (Claude Code, Claude Desktop, etc).",
+    "Copie o conteúdo de mcpServers para a config do seu cliente e ajuste os caminhos.",
+    "AVISO: o servidor oficial da Supabase fala com a API cloud (api.supabase.com) e exige",
+    "Personal Access Token + project ref. Ele NAO enxerga o stack local em 127.0.0.1:54321.",
+    "Aqui ele serve apenas como servidor de referência para comparar com o nosso.",
+    "Nunca escreva o token neste arquivo: exporte SUPABASE_ACCESS_TOKEN no seu shell."
+  ],
+  "mcpServers": {
+    "devreview": {
+      "command": "node",
+      "args": ["apps/mcp-server/build/index.js"]
+    },
+    "supabase": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@supabase/mcp-server-supabase@latest",
+        "--read-only",
+        "--project-ref=<SEU_PROJECT_REF>"
+      ],
+      "env": {
+        "SUPABASE_ACCESS_TOKEN": "${SUPABASE_ACCESS_TOKEN}"
+      }
+    }
+  }
+}
