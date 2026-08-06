@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "devreview": {
+      "command": "node",
+      "args": ["build/index.js"]
+    }
+  }
+}
