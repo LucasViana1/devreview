@@ -45,9 +45,13 @@ corrompe a sessão sem erro visível. Todo diagnóstico vai para stderr (`consol
 
 ## Registrar em um cliente MCP
 
-`mcp.example.json` traz as duas entradas prontas: o `devreview` (este servidor, local) e o
-`supabase` (servidor oficial, via `npx`).
+O `.mcp.json` da raiz do repositório traz as duas entradas: o `devreview` (este servidor, por
+STDIO) e o `supabase` (servidor oficial, pelo endpoint hospedado). Ele é gitignored — parta
+do `.mcp.json.example`:
 
-O servidor oficial da Supabase fala com a **API cloud** — exige Personal Access Token
-(`SUPABASE_ACCESS_TOKEN`) e `--project-ref`. Ele não enxerga o stack local em
-`127.0.0.1:54321`; está ali só como referência para comparar com o nosso.
+```bash
+cp .mcp.json.example .mcp.json   # e troque <SEU_PROJECT_REF>
+```
+
+O servidor oficial da Supabase autentica por **OAuth 2.1** em `https://mcp.supabase.com/mcp`,
+sem token em disco. Para deixá-lo sem escrita, acrescente `&read_only=true` na url.

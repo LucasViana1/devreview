@@ -127,6 +127,12 @@ Requisito: **rodar o build antes** e validar que o Inspector conecta. O Inspecto
 
 ### RF-06 — Servidor MCP oficial da Supabase registrado ao lado
 
+> **Errata (pós-implementação):** a documentação oficial passou a usar o endpoint hospedado
+> `https://mcp.supabase.com/mcp?project_ref=...` com OAuth 2.1, em vez do pacote stdio via
+> `npx` com Personal Access Token. O registro foi movido para o `.mcp.json` da raiz
+> (gitignored, com modelo em `.mcp.json.example`) e o `mcp.example.json` deste requisito
+> deixou de existir.
+
 Objetivo pedagógico: ter um servidor de referência, pronto e maduro, para comparar com o nosso no Inspector.
 
 Criar `apps/mcp-server/mcp.example.json` (arquivo de exemplo, versionado) com as duas entradas:

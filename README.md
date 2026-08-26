@@ -12,7 +12,7 @@ Ferramenta de code review assistida por IA — projeto base do Curso 5: MCP, Con
 
 - Node.js 20+
 - npm 10+
-- Supabase CLI (`npm install -g supabase`)
+- Um projeto na Supabase (o banco roda na nuvem, não localmente)
 
 ## Como rodar
 
@@ -20,21 +20,40 @@ Ferramenta de code review assistida por IA — projeto base do Curso 5: MCP, Con
 # 1. Instalar dependências
 npm install
 
-# 2. Iniciar o Supabase local
-npx supabase start
-
-# 3. Aplicar migrations e seed data
-npx supabase db reset
-
-# 4. Copiar variáveis de ambiente
+# 2. Copiar variáveis de ambiente
 cp apps/web/.env.example apps/web/.env
 
-# 5. Iniciar o frontend
+# 3. Preencher apps/web/.env com a URL do projeto e a publishable key
+#    (Supabase → Project Settings → API)
+
+# 4. Iniciar o frontend
 npm run dev
 ```
 
 O app abre em `http://localhost:5173`.
-O Supabase Studio fica em `http://localhost:54323`.
+
+O schema vive em `supabase/migrations/` e os dados de demonstração em `supabase/seed.sql` —
+são a fonte da verdade, aplicados no projeto da nuvem pelas tools do MCP da Supabase.
+
+## Configuração de MCP
+
+`.mcp.json` na raiz configura os servidores MCP no escopo deste projeto, sem mexer no seu
+config global. Ele é **gitignored**, porque é onde entram os segredos dos módulos seguintes:
+
+```bash
+cp .mcp.json.example .mcp.json   # e troque <SEU_PROJECT_REF>
+```
+
+Três servidores ficam registrados:
+
+| Servidor | Transporte | Autenticação |
+| --- | --- | --- |
+| `supabase` | HTTP — `mcp.supabase.com` | OAuth no navegador |
+| `github` | HTTP — `api.githubcopilot.com/mcp/readonly` | OAuth no navegador |
+| `devreview` | STDIO — `apps/mcp-server/build/index.js` | nenhuma (local) |
+
+Nenhum token fica em disco. O do GitHub está na variante `/readonly`, que bloqueia as tools
+de escrita; para liberar (abrir issue, comentar PR), remova o `/readonly` da url.
 
 ## Estrutura
 

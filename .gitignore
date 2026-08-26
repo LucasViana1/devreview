@@ -6,4 +6,7 @@ build/
 !.env.example
 .supabase/
 # supabase/
+supabase/.branches
+supabase/.temp
 *.tsbuildinfo
+.mcp.json

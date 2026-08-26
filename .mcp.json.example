@@ -1,0 +1,34 @@
+{
+  "_instrucoes": [
+    "Modelo do .mcp.json (config de MCP no escopo deste projeto, sem tocar no config global).",
+    "Copie para .mcp.json na raiz e troque <SEU_PROJECT_REF> pelo ref do seu projeto Supabase.",
+    "O .mcp.json real e gitignored: e nele que entram segredos nos modulos seguintes.",
+    "Nunca commite esse arquivo.",
+    "",
+    "supabase: OAuth 2.1 no navegador, nenhum token em disco.",
+    "  Para tirar a escrita, acrescente &read_only=true na url.",
+    "",
+    "github: servidor remoto oficial, tambem por OAuth no navegador.",
+    "  A url termina em /readonly, que bloqueia qualquer tool de escrita.",
+    "  Para liberar escrita (abrir issue, comentar PR), use https://api.githubcopilot.com/mcp/",
+    "  Para todas as toolsets: .../mcp/x/all (ou .../mcp/x/all/readonly).",
+    "  Para uma toolset so: .../mcp/x/pull_requests/readonly.",
+    "  Se preferir Personal Access Token no lugar do OAuth, acrescente ao bloco github:",
+    "  \"headers\": { \"Authorization\": \"Bearer ${GITHUB_PAT}\" } — com GITHUB_PAT exportado",
+    "  no shell, para o token nao ficar escrito no arquivo."
+  ],
+  "mcpServers": {
+    "supabase": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp?project_ref=<SEU_PROJECT_REF>"
+    },
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/readonly"
+    },
+    "devreview": {
+      "command": "node",
+      "args": ["apps/mcp-server/build/index.js"]
+    }
+  }
+}
