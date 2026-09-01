@@ -46,11 +46,11 @@ cp .mcp.json.example .mcp.json   # e troque <SEU_PROJECT_REF>
 
 Três servidores ficam registrados:
 
-| Servidor | Transporte | Autenticação |
-| --- | --- | --- |
-| `supabase` | HTTP — `mcp.supabase.com` | OAuth no navegador |
-| `github` | HTTP — `api.githubcopilot.com/mcp/readonly` | OAuth no navegador |
-| `devreview` | STDIO — `apps/mcp-server/build/index.js` | nenhuma (local) |
+| Servidor    | Transporte                                  | Autenticação       |
+| ----------- | ------------------------------------------- | ------------------ |
+| `supabase`  | HTTP — `mcp.supabase.com`                   | OAuth no navegador |
+| `github`    | HTTP — `api.githubcopilot.com/mcp/readonly` | OAuth no navegador |
+| `devreview` | STDIO — `apps/mcp-server/build/index.js`    | nenhuma (local)    |
 
 Nenhum token fica em disco. O do GitHub está na variante `/readonly`, que bloqueia as tools
 de escrita; para liberar (abrir issue, comentar PR), remova o `/readonly` da url.
@@ -65,3 +65,7 @@ devreview/
 ├── supabase/         # Configuração, migrations e seed data
 └── docs/             # Documentação do curso (gitignored)
 ```
+
+## Team id de exemplo
+
+11111111-1111-1111-1111-111111111111
