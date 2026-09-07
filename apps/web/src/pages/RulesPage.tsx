@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Plus, Pencil } from "lucide-react";
+import { Plus, Pencil, Trash2, AlertTriangle } from "lucide-react";
 import { Header } from "@/components/layout/Header";
 import { SeverityBadge } from "@/components/shared/SeverityBadge";
 import { CategoryBadge } from "@/components/shared/CategoryBadge";
@@ -31,6 +31,9 @@ import { Input } from "@/components/ui/input";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   fetchRules,
+  createRule,
+  updateRule,
+  deleteRule,
   setCategoryFilter,
   setSeverityFilter,
   openModal,
@@ -41,12 +44,21 @@ import { RuleCategory, RuleSeverity } from "@/types";
 
 export function RulesPage() {
   const dispatch = useAppDispatch();
-  const { items: rules, categoryFilter, severityFilter, isModalOpen, editingRuleId } =
-    useAppSelector((s) => s.rules);
+  const {
+    items: rules,
+    categoryFilter,
+    severityFilter,
+    isModalOpen,
+    editingRuleId,
+    saving,
+    writeError,
+  } = useAppSelector((s) => s.rules);
 
   const [formRule, setFormRule] = useState("");
   const [formCategory, setFormCategory] = useState<RuleCategory>("style");
   const [formSeverity, setFormSeverity] = useState<RuleSeverity>("warning");
+  const [formActive, setFormActive] = useState(true);
+  const [deletingRuleId, setDeletingRuleId] = useState<string | null>(null);
 
   useEffect(() => {
     dispatch(fetchRules(TEAM_ID));
@@ -56,10 +68,15 @@ export function RulesPage() {
     ? rules.find((r) => r.id === editingRuleId)
     : null;
 
+  const deletingRule = deletingRuleId
+    ? rules.find((r) => r.id === deletingRuleId)
+    : null;
+
   function handleOpenNew() {
     setFormRule("");
     setFormCategory("style");
     setFormSeverity("warning");
+    setFormActive(true);
     dispatch(openModal(null));
   }
 
@@ -69,8 +86,32 @@ export function RulesPage() {
       setFormRule(rule.rule);
       setFormCategory(rule.category);
       setFormSeverity(rule.severity);
+      setFormActive(rule.active);
       dispatch(openModal(id));
     }
+  }
+
+  function handleSave() {
+    const rule = formRule.trim();
+    if (!rule || saving) return;
+
+    const draft = {
+      rule,
+      category: formCategory,
+      severity: formSeverity,
+      active: formActive,
+    };
+
+    if (editingRuleId) {
+      dispatch(updateRule({ id: editingRuleId, draft }));
+    } else {
+      dispatch(createRule({ teamId: TEAM_ID, draft }));
+    }
+  }
+
+  function handleConfirmDelete() {
+    if (!deletingRuleId) return;
+    dispatch(deleteRule(deletingRuleId)).finally(() => setDeletingRuleId(null));
   }
 
   const filtered = rules.filter((rule) => {
@@ -149,7 +190,7 @@ export function RulesPage() {
                 <TableHead className="w-36 text-gray-400">Categoria</TableHead>
                 <TableHead className="w-28 text-gray-400">Severidade</TableHead>
                 <TableHead className="w-24 text-gray-400">Status</TableHead>
-                <TableHead className="w-16 text-gray-400" />
+                <TableHead className="w-24 text-gray-400" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -179,14 +220,26 @@ export function RulesPage() {
                     </span>
                   </TableCell>
                   <TableCell>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-gray-500 hover:text-white"
-                      onClick={() => handleOpenEdit(rule.id)}
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </Button>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Editar regra: ${rule.rule}`}
+                        className="h-8 w-8 text-gray-500 hover:text-white"
+                        onClick={() => handleOpenEdit(rule.id)}
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Excluir regra: ${rule.rule}`}
+                        className="h-8 w-8 text-gray-500 hover:text-red-400"
+                        onClick={() => setDeletingRuleId(rule.id)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
                   </TableCell>
                 </TableRow>
               ))}
@@ -223,12 +276,13 @@ export function RulesPage() {
                 id="rule-text"
                 value={formRule}
                 onChange={(e) => setFormRule(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleSave()}
                 placeholder="Ex: Nunca expor tokens em código-fonte"
                 className="border-gray-700 bg-gray-800 text-white placeholder:text-gray-600"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-3 gap-4">
               <div className="space-y-1.5">
                 <Label className="text-gray-300">Categoria</Label>
                 <Select
@@ -263,7 +317,30 @@ export function RulesPage() {
                   </SelectContent>
                 </Select>
               </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-gray-300">Status</Label>
+                <Select
+                  value={formActive ? "active" : "inactive"}
+                  onValueChange={(v) => setFormActive(v === "active")}
+                >
+                  <SelectTrigger className="border-gray-700 bg-gray-800 text-white">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="border-gray-700 bg-gray-900">
+                    <SelectItem value="active">Ativa</SelectItem>
+                    <SelectItem value="inactive">Inativa</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
+
+            {writeError && (
+              <p className="flex items-start gap-2 rounded-md border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-200">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" aria-hidden />
+                {writeError}
+              </p>
+            )}
           </div>
 
           <DialogFooter>
@@ -276,9 +353,52 @@ export function RulesPage() {
             </Button>
             <Button
               className="bg-indigo-600 hover:bg-indigo-500"
-              onClick={() => dispatch(closeModal())}
+              disabled={saving || !formRule.trim()}
+              onClick={handleSave}
             >
-              Salvar
+              {saving ? "Salvando..." : "Salvar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Confirmação de exclusão */}
+      <Dialog
+        open={deletingRuleId !== null}
+        onOpenChange={() => setDeletingRuleId(null)}
+      >
+        <DialogContent className="border-gray-800 bg-gray-900 text-white sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Excluir regra</DialogTitle>
+          </DialogHeader>
+
+          <p className="py-2 text-sm text-gray-400">
+            A regra{" "}
+            <span className="text-white">“{deletingRule?.rule}”</span> será
+            removida permanentemente. Esta ação não pode ser desfeita.
+          </p>
+
+          {writeError && (
+            <p className="flex items-start gap-2 rounded-md border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-200">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" aria-hidden />
+              {writeError}
+            </p>
+          )}
+
+          <DialogFooter>
+            <Button
+              variant="ghost"
+              className="text-gray-400 hover:text-white"
+              onClick={() => setDeletingRuleId(null)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              className="bg-red-600 hover:bg-red-500"
+              disabled={saving}
+              onClick={handleConfirmDelete}
+            >
+              {saving ? "Excluindo..." : "Excluir"}
             </Button>
           </DialogFooter>
         </DialogContent>
