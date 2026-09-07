@@ -27,6 +27,7 @@ export interface ReviewHistory {
 
 export interface Adr {
   id: string;
+  team_id: string;
   title: string;
   context: string;
   decision: string;
