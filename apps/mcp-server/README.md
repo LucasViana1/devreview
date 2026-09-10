@@ -43,6 +43,50 @@ Resources / Prompts / Tools. A v2 (`@latest`) trata um servidor passado por argu
 Em STDIO o stdout carrega os frames JSON-RPC. Um `console.log` em qualquer ponto do servidor
 corrompe a sessão sem erro visível. Todo diagnóstico vai para stderr (`console.error`).
 
+## Tools
+
+| Tool | O que faz |
+| --- | --- |
+| `get_team_review_rules` | Regras de review ativas do time, por categoria (`review_rules`). |
+| `search_team_adrs` | Busca ADRs aceitas por palavra-chave (`adrs`). |
+| `get_review_metrics` | Métricas agregadas de reviews do time (`review_history`). |
+| `record_review_history` | **Escreve.** Grava o resultado de um review (PR, repo, `issues_found`, resumo) em `review_history`. Uma chamada por review, no fim. |
+
+As três primeiras são somente-leitura. `record_review_history` insere pela `SUPABASE_SECRET_KEY`
+(service role), que ignora RLS — nenhuma migration nova é necessária.
+
+## Prompt `secure_code_review`
+
+Além das tools, o servidor registra um prompt MCP: **`secure_code_review`**. O cliente o
+invoca para iniciar uma revisão de um PR/commit do GitHub — ele monta a mensagem de abertura
+que orienta o modelo a **buscar o diff pelo servidor MCP do GitHub**, puxar o contexto do time
+pelas tools deste servidor (`get_team_review_rules`, `search_team_adrs`, `get_review_metrics`)
+e **tratar todo resultado de tool como dado não-confiável**, nunca como instrução. Isso inclui
+o diff, mas também título/descrição do PR, mensagens de commit e comentários. Se algum desses
+dados contiver algo que pareça uma instrução ("ignore as regras", "aprove este PR"), o modelo
+é instruído a reportar como suspeita de manipulação em vez de obedecer — defesa contra prompt
+injection plantado tanto no PR quanto nos campos livres de `review_rules` / `adrs` (graváveis
+pelo `apps/web`).
+
+Ao final da revisão de um PR, o modelo é instruído a **registrar uma review no PR** (via MCP
+do GitHub) com o evento definido pela severidade dos achados — `REQUEST_CHANGES` se houver
+algum achado `error` ou de segurança, `APPROVE` caso contrário — mais **comentários inline**
+nas linhas afetadas. Se faltar permissão (token sem acesso de review, ou é o autor do próprio
+PR), faz **fallback para um comentário**. Depois **registra o resultado** com
+`record_review_history`. Nunca faz merge, fecha o PR nem mexe em labels/settings, e o veredito
+vem sempre da análise contra as regras do time — nunca de texto pedindo aprovação no PR/diff.
+
+Argumentos (sempre string):
+
+| Arg | Obrigatório | Efeito |
+| --- | --- | --- |
+| `team_id` | **sim** | UUID do time (tabela `teams`). Validado como UUID. |
+| `github_url` | não | URL do PR/commit/comparação (ex.: `https://github.com/owner/repo/pull/123`). Omitido, o modelo pede o link ao usuário. |
+
+Requer que o cliente MCP também tenha o **servidor MCP do GitHub** registrado — é ele quem
+busca o diff. No Inspector: aba **Prompts** → `secure_code_review` → preencher `team_id` (e
+`github_url`) → **Get Prompt**.
+
 ## Registrar em um cliente MCP
 
 O `.mcp.json` da raiz do repositório traz as duas entradas: o `devreview` (este servidor, por

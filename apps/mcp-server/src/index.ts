@@ -7,6 +7,8 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { registerReviewRulesTools } from "./tools/review-rules.js";
 import { registerAdrTools } from "./tools/adrs.js";
 import { registerMetricsTools } from "./tools/metrics.js";
+import { registerRecordReviewTools } from "./tools/record-review.js";
+import { registerCodeReviewPrompt } from "./prompts/code-review.js";
 
 const server = new McpServer({
     name: `devreview-mcp`,
@@ -16,6 +18,8 @@ const server = new McpServer({
 registerReviewRulesTools(server);
 registerAdrTools(server);
 registerMetricsTools(server);
+registerRecordReviewTools(server);
+registerCodeReviewPrompt(server);
 
 const transport = new StdioServerTransport();
 await server.connect(transport);
