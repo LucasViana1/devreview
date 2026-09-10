@@ -10,3 +10,5 @@ supabase/.branches
 supabase/.temp
 *.tsbuildinfo
 .mcp.json
+.claude/
+.vscode/
